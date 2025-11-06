@@ -1,0 +1,5 @@
+Flask
+google-generativeai
+pypdf
+python-docx
+gunicorn
