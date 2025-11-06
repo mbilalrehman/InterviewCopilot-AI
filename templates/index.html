@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterviewCopilot AI - Your Personal Interview Coach</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712; /* gray-950 */
+        }
+        /* Gradient text */
+        .gradient-text {
+            background-image: linear-gradient(to right, #818cf8, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }
+        
+        /* Chat bubble styles */
+        .chat-bubble { max-width: 75%; padding: 12px 16px; border-radius: 20px; }
+        .chat-user { background-color: #4f46e5; color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+        .chat-ai { background-color: #374151; color: #f3f4f6; border-bottom-left-radius: 4px; align-self: flex-start; }
+        
+        /* Loader */
+        .loader {
+            border: 4px solid #4B5563; /* gray-600 */
+            border-top-color: #6366F1; /* indigo-500 */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Modal transitions */
+        .modal {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-gray-100">
+
+    <!-- ===== PAGE 1: Hero Landing Page (Default) ===== -->
+    <div id="hero-page" class="min-h-screen flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+        <!-- Background Glows -->
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600 rounded-full opacity-20 blur-3xl animate-pulse"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-cyan-600 rounded-full opacity-20 blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+
+        <div class="relative z-10">
+            <h1 class="text-5xl md:text-7xl font-extrabold gradient-text">
+                InterviewCopilot AI
+            </h1>
+            <p class="mt-4 text-xl md:text-2xl text-gray-300 max-w-2xl">
+                Stop guessing. Start practicing.
+                <br>
+                Get realistic, CV-aware interview prep from a world-class AI coach.
+            </p>
+            <button id="open-modal-button"
+                    class="mt-10 bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-bold py-4 px-8 rounded-lg shadow-lg text-lg
+                           hover:scale-105 transform transition-all duration-300 ease-in-out">
+                <i class="fas fa-play mr-2"></i>
+                Start My Free Interview
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== Start Interview Modal (Hidden by default) ===== -->
+    <div id="start-modal" class="modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-70 backdrop-blur-sm opacity-0 transform scale-95">
+        <div class="bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg p-8 relative">
+            <!-- Close Button -->
+            <button id="close-modal-button" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <i class="fas fa-times fa-lg"></i>
+            </button>
+
+            <h2 class="text-2xl font-bold text-white text-center">Let's Get Started</h2>
+            <p class="mt-2 text-gray-400 text-center">Provide these details for a tailored interview.</p>
+
+            <form id="start-form" class="mt-8 space-y-6">
+                <div>
+                    <label for="role-input" class="block text-sm font-medium text-gray-300">1. What role are you interviewing for?*</label>
+                    <input type="text" id="role-input" name="role"
+                           class="mt-1 w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                           placeholder="e.g., Senior Python Developer" required>
+                </div>
+                
+                <div>
+                    <label for="cv-input" class="block text-sm font-medium text-gray-300">2. Upload your CV (Optional, but highly recommended)</label>
+                    <input type="file" id="cv-input" name="cv_file"
+                           accept=".pdf,.docx"
+                           class="mt-1 w-full text-sm text-gray-400
+                                  file:mr-4 file:py-2 file:px-4
+                                  file:rounded-lg file:border-0
+                                  file:text-sm file:font-semibold
+                                  file:bg-indigo-600 file:text-white
+                                  hover:file:bg-indigo-500 cursor-pointer">
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 ease-in-out">
+                    Start My Interview
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== PAGE 2: Chat Interface (Hidden by default) ===== -->
+    <div id="chat-container" class="hidden w-full max-w-3xl mx-auto bg-gray-800 rounded-2xl shadow-2xl flex flex-col" style="height: 90vh; max-height: 700px;">
+        <!-- Header -->
+        <div class="flex-shrink-0 p-4 border-b border-gray-700 flex justify-between items-center">
+            <div>
+                <h1 class="text-lg font-bold gradient-text">
+                    InterviewCopilot AI
+                </h1>
+                <p class="text-sm text-gray-400">Status: <span class="text-green-400">Active</span></p>
+            </div>
+            <button id="restart-button" class="text-gray-400 hover:text-white text-sm">
+                <i class="fas fa-redo mr-1"></i>
+                Start Over
+            </button>
+        </div>
+        
+        <!-- Chat Window -->
+        <div id="chat-window" class="flex-grow p-6 space-y-4 overflow-y-auto">
+            <!-- Chat messages will be added here -->
+        </div>
+        
+        <!-- AI Typing Indicator (Hidden) -->
+        <div id="ai-typing" class="hidden flex-shrink-0 p-4 flex items-center space-x-2 border-t border-gray-700">
+            <div class="loader"></div>
+            <span class="text-sm text-gray-400">Copilot is thinking...</span>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="flex-shrink-0 p-4 border-t border-gray-700">
+            <div class="flex rounded-lg shadow-sm">
+                <input type="text" id="chat-input"
+                       class="flex-grow p-3 rounded-l-lg bg-gray-700 border-t border-l border-b border-gray-600 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                       placeholder="Type your answer...">
+                <button id="send-button"
+                        class="bg-indigo-600 text-white font-semibold px-6 py-3 rounded-r-lg hover:bg-indigo-500 transition-colors">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Page Elements
+        const heroPage = document.getElementById('hero-page');
+        const chatContainer = document.getElementById('chat-container');
+        
+        // Modal Elements
+        const startModal = document.getElementById('start-modal');
+        const openModalButton = document.getElementById('open-modal-button');
+        const closeModalButton = document.getElementById('close-modal-button');
+        const startForm = document.getElementById('start-form');
+        
+        // Chat Elements
+        const chatWindow = document.getElementById('chat-window');
+        const aiTyping = document.getElementById('ai-typing');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const restartButton = document.getElementById('restart-button');
+
+        // --- 1. Modal Logic ---
+        openModalButton.addEventListener('click', () => {
+            startModal.classList.remove('hidden');
+            setTimeout(() => startModal.classList.remove('opacity-0', 'scale-95'), 10);
+        });
+
+        closeModalButton.addEventListener('click', () => {
+            startModal.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => startModal.classList.add('hidden'), 300);
+        });
+
+        // --- 2. Start Interview ---
+        startForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Form ko submit honay se rokein
+            const formData = new FormData(startForm);
+            
+            // UI badlein
+            startModal.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => startModal.classList.add('hidden'), 300);
+            
+            heroPage.classList.add('hidden');
+            chatContainer.classList.remove('hidden');
+            aiTyping.classList.remove('hidden'); // Loader dikhayein
+
+            try {
+                const response = await fetch('/start_interview', {
+                    method: 'POST',
+                    body: formData 
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Failed to start interview');
+                addMessageToChat('ai', data.message);
+            } catch (error) {
+                addMessageToChat('ai', `Error: ${error.message}. Please click 'Start Over' and try again.`);
+            } finally {
+                aiTyping.classList.add('hidden');
+            }
+        });
+
+        // --- 3. Send Chat Message ---
+        const handleSendChat = async () => {
+            const userMessage = chatInput.value.trim();
+            if (userMessage === '') return;
+
+            addMessageToChat('user', userMessage);
+            chatInput.value = '';
+            aiTyping.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: userMessage })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Failed to get response');
+                addMessageToChat('ai', data.message);
+
+            } catch (error) {
+                addMessageToChat('ai', `Error: ${error.message}. Please click 'Start Over' and try again.`);
+            } finally {
+                aiTyping.classList.add('hidden');
+            }
+        };
+
+        sendButton.addEventListener('click', handleSendChat);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSendChat();
+        });
+
+        // --- 4. Restart Logic ---
+        restartButton.addEventListener('click', () => {
+            // Reset UI
+            chatContainer.classList.add('hidden');
+            heroPage.classList.remove('hidden');
+            
+            // Clear chat window
+            chatWindow.innerHTML = '';
+            
+            // Clear form
+            startForm.reset();
+            
+            // Call backend to clear session (optional, but good practice)
+            // Hum isko simple rakhtay hain, / par redirect kar detay hain
+            window.location.reload();
+        });
+
+        // --- 5. Helper Function (Chat mein message add karna) ---
+        function addMessageToChat(sender, message) {
+            const bubble = document.createElement('div');
+            bubble.classList.add('chat-bubble');
+            bubble.classList.add(sender === 'user' ? 'chat-user' : 'chat-ai');
+            
+            // Text ko format karein (newlines, bold, etc.)
+            let formattedMessage = message
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // **Bold**
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')     // *Italic*
+                .replace(/\n/g, '<br>');                  // Newlines
+                
+            bubble.innerHTML = formattedMessage;
+            chatWindow.appendChild(bubble);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+    </script>
+
+</body>
+</html>
